@@ -21,6 +21,9 @@ Changes on top of 9.5.2:
   (the one caller that sets `__overrideBlendMode`): there the target BitmapData is the layer, and
   `ERASE` maps to `destination-out`, `ALPHA` to `destination-in`. On the stage they stay off, as
   upstream: there they act inside the parent's `LAYER` group, which a 2D canvas does not isolate.
+  The canvas draw also resets the BitmapData's composite operation to `source-over` when it ends:
+  the context outlives the renderer, which starts each draw assuming `NORMAL`, so a blend mode
+  leaked into the next draw (upstream too, for the modes it maps).
   Not changed: the Cairo renderer (native targets) and the GL path of a BitmapData that is not
   readable. Known limits: the composite applies per drawn primitive, so `ALPHA` with a source of
   several overlapping children is not Flash's single layer (`ERASE` is: the products commute), and
