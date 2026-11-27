@@ -242,6 +242,27 @@ class CanvasRenderer extends DisplayObjectRenderer
 		if (__blendMode == value) return;
 
 		__blendMode = value;
+
+		// BitmapData.draw(source, matrix, colorTransform, ERASE | ALPHA) is the only caller that
+		// sets __overrideBlendMode, and there the target BitmapData is the layer Flash composites
+		// into: ERASE keeps the destination where the source is transparent (destination-out) and
+		// ALPHA keeps it where the source is opaque (destination-in). On the stage these modes act
+		// inside the parent's LAYER group, which a 2D canvas does not isolate, so they stay off
+		// there (4f7fc038, "Disable incorrect canvas blend modes").
+		if (__overrideBlendMode != null)
+		{
+			switch (value)
+			{
+				case ERASE:
+					context.globalCompositeOperation = "destination-out";
+					return;
+				case ALPHA:
+					context.globalCompositeOperation = "destination-in";
+					return;
+				default:
+			}
+		}
+
 		__setBlendModeContext(context, value);
 	}
 

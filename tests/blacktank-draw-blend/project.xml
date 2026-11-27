@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The blacktank branch's test of BitmapData.draw with BlendMode.ERASE and ALPHA on HTML5 (the
+     canvas path of a readable BitmapData). The suite of tests/ has no html5 target, so this is an
+     app: build it for html5 and open it in a browser; it prints PASS/FAIL lines to the console and
+     sets window.testResult = {passed, failures}. See README.md, "The blacktank branch". -->
+<project>
+	<meta title="blacktank draw blend" package="org.openfl.tests.drawblend" version="1.0.0" />
+	<app main="Main" path="build" file="DrawBlend" />
+	<window width="64" height="64" background="#000000" />
+	<source path="src" />
+	<haxelib name="openfl" path="../.." />
+</project>
