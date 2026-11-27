@@ -3165,7 +3165,28 @@ class BitmapData implements IBitmapDrawable
 
 		if (!renderer.__allowSmoothing) renderer.applySmoothing(buffer.__srcContext, false);
 
-		renderer.__render(source);
+		try
+		{
+			renderer.__render(source);
+		}
+		catch (e:Dynamic)
+		{
+			// Haxe has no finally: the context is put back on the way out too.
+			__drawCanvasRestore(renderer);
+			throw e;
+		}
+
+		__drawCanvasRestore(renderer);
+		buffer.__srcImageData = null;
+		buffer.data = null;
+
+		image.dirty = true;
+		image.version++;
+	}
+
+	@:noCompletion private function __drawCanvasRestore(renderer:CanvasRenderer):Void
+	{
+		var buffer = image.buffer;
 
 		if (!renderer.__allowSmoothing) renderer.applySmoothing(buffer.__srcContext, true);
 
@@ -3174,11 +3195,6 @@ class BitmapData implements IBitmapDrawable
 		// believing the mode is NORMAL: a draw with another blend mode would leave its composite
 		// operation for the next draw (an ERASE, then a NORMAL draw that erases).
 		buffer.__srcContext.globalCompositeOperation = "source-over";
-		buffer.__srcImageData = null;
-		buffer.data = null;
-
-		image.dirty = true;
-		image.version++;
 	}
 
 	@:noCompletion private function __drawGL(source:IBitmapDrawable, renderer:OpenGLRenderer):Void
