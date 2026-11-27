@@ -5,6 +5,40 @@
 <h1 align="center"><img src="assets/openfl.png" alt="OpenFL"/></h1>
 
 
+The blacktank branch
+====================
+
+This fork (`worgho2/openfl`, branch `blacktank`, cut from the tag `9.5.2`) is the OpenFL of
+BlackTank, a port of a Flash game to Haxe and OpenFL on HTML5. The game pins a commit of this
+branch; nothing here has been proposed upstream yet (that waits until the game is verified).
+
+Changes on top of 9.5.2:
+
+- **`BitmapData.draw` with `BlendMode.ERASE` and `BlendMode.ALPHA` on HTML5.** A draw into a
+  readable BitmapData goes through `CanvasRenderer`, which has left these modes off since
+  4f7fc038 ("Disable incorrect canvas blend modes"): the source was painted over the destination
+  instead of cutting its alpha (the game digs the terrain this way). Only the draw path changes
+  (the one caller that sets `__overrideBlendMode`): there the target BitmapData is the layer, and
+  `ERASE` maps to `destination-out`, `ALPHA` to `destination-in`. On the stage they stay off, as
+  upstream: there they act inside the parent's `LAYER` group, which a 2D canvas does not isolate.
+  Not changed: the Cairo renderer (native targets) and the GL path of a BitmapData that is not
+  readable. Known limits: the composite applies per drawn primitive, so `ALPHA` with a source of
+  several overlapping children is not Flash's single layer (`ERASE` is: the products commute), and
+  `destination-in` also clears the target outside the source's area.
+
+Test: `tests/blacktank-draw-blend`, an html5 app (the suite of `tests/` has no html5 target):
+
+```bash
+cd tests/blacktank-draw-blend
+haxelib run openfl build html5 -release
+# serve build/html5/bin and open index.html: the console prints ok/FAIL per check and
+# PASS n/n; window.testResult is {passed, checks, failures}
+```
+
+BlackTank runs it, and the game's own crater against the Flash player (Ruffle), in headless
+Chromium in its CI.
+
+
 Introduction
 ============
 
