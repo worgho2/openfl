@@ -22,6 +22,7 @@ class Main extends Sprite
 		eraseWithAShape();
 		eraseKeepsTheColor();
 		alphaWithAHalfTransparentBitmap();
+		aNormalDrawAfterAnErase();
 		theStageIsUnchanged();
 
 		var passed = failures.length == 0;
@@ -81,6 +82,17 @@ class Main extends Sprite
 		checkAlpha("alpha, half transparent source", target, 1, 1, 128, 1);
 		var c = target.getPixel(1, 1);
 		check("alpha keeps the colour (" + StringTools.hex(c, 6) + ")", near(c >> 16 & 0xFF, 0xFF, 2) && (c & 0xFFFF) < 0x0202);
+	}
+
+	function aNormalDrawAfterAnErase():Void
+	{
+		// The composite operation of the ERASE must not stay on the BitmapData's context.
+		var target = new BitmapData(8, 8, true, 0xFFFF0000);
+		target.draw(new Bitmap(new BitmapData(2, 2, true, 0xFF000000)), null, null, BlendMode.ERASE);
+		target.draw(new Bitmap(new BitmapData(4, 4, true, 0xFF00FF00)), new Matrix(1, 0, 0, 1, 4, 4), null, BlendMode.NORMAL);
+		checkAlpha("a normal draw after an erase paints", target, 5, 5, 0xFF, 0);
+		check("a normal draw after an erase paints green (" + StringTools.hex(target.getPixel(5, 5), 6) + ")", target.getPixel(5, 5) == 0x00FF00);
+		checkAlpha("the erase before it stays", target, 1, 1, 0, 0);
 	}
 
 	@:access(openfl.display.CanvasRenderer)

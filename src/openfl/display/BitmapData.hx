@@ -3170,6 +3170,10 @@ class BitmapData implements IBitmapDrawable
 		if (!renderer.__allowSmoothing) renderer.applySmoothing(buffer.__srcContext, true);
 
 		buffer.__srcContext.setTransform(1, 0, 0, 1, 0, 0);
+		// The context is this BitmapData's and outlives the renderer, which starts every draw
+		// believing the mode is NORMAL: a draw with another blend mode would leave its composite
+		// operation for the next draw (an ERASE, then a NORMAL draw that erases).
+		buffer.__srcContext.globalCompositeOperation = "source-over";
 		buffer.__srcImageData = null;
 		buffer.data = null;
 
